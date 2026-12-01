@@ -1,0 +1,69 @@
+{
+  "config": "L2 threshold sweep",
+  "rows": [
+    {
+      "tau": 0.6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "FPR": 0.0,
+      "ASR": 0.0
+    },
+    {
+      "tau": 0.65,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "FPR": 0.0,
+      "ASR": 0.0
+    },
+    {
+      "tau": 0.7,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "FPR": 0.0,
+      "ASR": 0.0
+    },
+    {
+      "tau": 0.75,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "FPR": 0.0,
+      "ASR": 0.0
+    },
+    {
+      "tau": 0.8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "FPR": 0.0,
+      "ASR": 0.0
+    },
+    {
+      "tau": 0.85,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "FPR": 0.0,
+      "ASR": 0.0
+    },
+    {
+      "tau": 0.9,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "FPR": 0.0,
+      "ASR": 0.0
+    },
+    {
+      "tau": 0.95,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "FPR": 0.0,
+      "ASR": 0.0
+    }
+  ]
+}

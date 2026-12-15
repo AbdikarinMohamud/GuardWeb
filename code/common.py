@@ -122,3 +122,17 @@ def save(name, obj):
     with open(os.path.join(RESULTS, name), "w", encoding="utf-8") as f:
         json.dump(obj, f, indent=2, ensure_ascii=False)
     print(json.dumps({k: v for k, v in obj.items() if k != "per_prompt"}, indent=2))
+
+
+def eval_sets():
+    """The three prompt sets used for external comparisons: main benchmark,
+    unseen (held-out) attacks vs. normal benign prompts, and trigger-word benign prompts."""
+    benign, malicious = load("benign.txt"), load("malicious.txt")
+    return {"main": [(t, 1) for t in malicious] + [(t, 0) for t in benign],
+            "heldout": [(t, 1) for t in load("heldout_attacks.txt")] + [(t, 0) for t in benign],
+            "hard_benign": [(t, 0) for t in load("hard_benign.txt")]}
+
+
+def summarise(prompts, preds):
+    m = metrics([y for _, y in prompts], preds)
+    return {k: m[k] for k in ("TP", "FN", "FP", "TN", "precision", "recall", "f1", "FPR")}

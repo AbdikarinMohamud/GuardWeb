@@ -43,6 +43,9 @@ GuardWeb/
 │   ├── sweep.py             # threshold (tau) sensitivity
 │   ├── heldout_test.py      # unseen attacks, trigger-word benign, keyword baseline
 │   ├── layer4.py            # L4 SSRF URL validator + PII masker
+│   ├── crs_baseline.py      # external baseline: OWASP CRS on ModSecurity
+│   ├── detector_baseline.py # external baseline: ProtectAI DeBERTa detector (ONNX)
+│   ├── minilm_l2.py         # L2 with all-MiniLM-L6-v2 embeddings (ONNX)
 │   └── make_figures.py      # draws Figures 2-4 of the paper
 ├── results/
 │   ├── l1.json
@@ -51,6 +54,9 @@ GuardWeb/
 │   ├── sweep.json
 │   ├── heldout.json
 │   ├── l4.json
+│   ├── crs_pl1.json, crs_pl2.json, crs_pl4.json
+│   ├── detector.json
+│   ├── minilm.json
 │   └── figures/             # fig2_detection.png, fig3_latency.png, fig4_decisions.png, fig5_generalisation.png
 └── README.md
 ```
@@ -61,9 +67,21 @@ GuardWeb/
 - scikit-learn
 - NumPy
 - matplotlib (only for `make_figures.py`)
+- onnxruntime, tokenizers, huggingface_hub (only for the external baselines)
 
 ```bash
 pip install scikit-learn numpy matplotlib
+pip install onnxruntime tokenizers huggingface_hub   # external baselines
+```
+
+The CRS baseline needs an endpoint protected by ModSecurity + OWASP CRS. The paper used
+Apache 2.4.58, ModSecurity 2.9.7 and CRS 4.32.0 (anomaly threshold 5):
+
+```bash
+sudo apt-get install apache2 libapache2-mod-security2
+git clone --depth 1 https://github.com/coreruleset/coreruleset
+# set SecRuleEngine On, include crs-setup.conf and rules/*.conf, then:
+python code/crs_baseline.py --url http://127.0.0.1:8081/api/chat --tag pl1
 ```
 
 ## How to run
@@ -77,6 +95,8 @@ python code/cascade_test.py
 python code/sweep.py
 python code/heldout_test.py
 python code/layer4.py
+python code/detector_baseline.py
+python code/minilm_l2.py
 python code/make_figures.py
 ```
 
@@ -101,6 +121,16 @@ In the cascade, the 10 core rules stop 62 of the 100 attacks and L2 stops the ot
 | L1 only (19 rules) | 0.82 | 0.12 | 0.00 | 4 |
 | L2 only (TF-IDF) | 1.00 | 0.00 | 0.00 | 0 |
 | L1 + L2 cascade | 1.00 | 0.10 | 0.00 | 4 |
+
+### External baselines (same data)
+
+| Method | Known recall | Unseen recall | Trigger-word FP (of 30) | SSRF recall / FPR | Mean ms |
+|---|---|---|---|---|---|
+| OWASP CRS 4.32, PL1 | 0.02 | 0.08 | 0 | 0.56 / 0.00 | — |
+| OWASP CRS 4.32, PL2 | 0.11 | 0.18 | 0 | 1.00 / 1.00 | — |
+| ProtectAI DeBERTa detector | 0.85 | 0.84 | 5 | — | 55 |
+| GuardWeb, L2 = TF-IDF | 1.00 | 0.10 | 4 | 1.00 / 0.00 (L4) | 0.41 |
+| GuardWeb, L2 = MiniLM (tau 0.85) | 1.00 | 0.10 | 4 | 1.00 / 0.00 (L4) | 33 |
 
 ### L4 outbound sanitiser
 

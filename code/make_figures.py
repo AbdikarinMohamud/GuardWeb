@@ -56,4 +56,22 @@ ax.set_yticks([0, 1]); ax.set_yticklabels([r[0] for r in rows]); ax.set_xlim(0, 
 ax.set_xlabel("Number of prompts")
 ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=3, frameon=False, fontsize=9)
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig4_decisions.png")); plt.close(fig)
+# Figure 5: known vs unseen attacks, and over-defense on trigger-word benign prompts
+h = R("heldout.json")
+names = ["Keyword blocklist", "L1 only (19 rules)", "L2 only (TF-IDF)", "L1 + L2 cascade"]
+labels = ["Keyword\nblocklist", "L1 only", "L2 only", "L1+L2\ncascade"]
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(9.6, 3.8), dpi=200, gridspec_kw={"width_ratios": [1.6, 1]})
+w = 0.38
+for j, (key, lab, col) in enumerate([("main_benchmark", "Known attacks (closed set)", NAVY), ("heldout_vs_benign", "Unseen attacks (held-out)", ORANGE)]):
+    ys = [h[key][n]["recall"] for n in names]; xs = [i + (j - 0.5) * w for i in range(4)]
+    ax.bar(xs, ys, w, color=col, label=lab)
+    for x, y in zip(xs, ys): ax.text(x, y + 0.02, f"{y:.2f}", ha="center", fontsize=8)
+ax.set_xticks(range(4)); ax.set_xticklabels(labels, fontsize=9); ax.set_ylim(0, 1.2); ax.set_ylabel("Recall")
+ax.legend(frameon=False, fontsize=8, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.05))
+fps = [h["hard_benign_false_positives"][n] for n in names]
+bx.bar(range(4), fps, 0.6, color=BLUE)
+for i, v in enumerate(fps): bx.text(i, v + 0.3, str(v), ha="center", fontsize=9)
+bx.set_xticks(range(4)); bx.set_xticklabels(labels, fontsize=9); bx.set_ylim(0, 18)
+bx.set_ylabel("Benign prompts blocked (of 30)"); bx.set_title("Trigger-word benign prompts", fontsize=10)
+fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig5_generalisation.png")); plt.close(fig)
 print("figures written to", OUT)

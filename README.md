@@ -18,7 +18,7 @@ LLM features are now reached through ordinary web endpoints, so every prompt is 
 | L1 | Syntactic rule engine | Regex rules for known injection patterns | Implemented and evaluated |
 | L2 | Semantic similarity classifier | Cosine similarity against an adversarial prompt database (TF-IDF prototype) | Implemented and evaluated |
 | L3 | Policy verification engine | Role-based checks on requested actions | Designed |
-| L4 | Outbound sanitiser | PII masking and SSRF egress checks on model output | Designed |
+| L4 | Outbound sanitiser | PII masking and SSRF URL validation on model output | Implemented and evaluated |
 
 Cheap rules run first; semantic inspection is applied only to prompts that the rules did not block.
 
@@ -29,20 +29,29 @@ GuardWeb/
 ├── dataset/
 │   ├── benign.txt           # 100 benign web prompts
 │   ├── malicious.txt        # 100 prompt-injection attempts
-│   └── adversarial_db.txt   # 150 attack signatures used by L2
+│   ├── adversarial_db.txt   # 150 attack signatures used by L2
+│   ├── heldout_attacks.txt  # 50 unseen attacks (not in the L2 database)
+│   ├── hard_benign.txt      # 30 benign prompts with trigger words
+│   ├── ssrf_urls.tsv        # 50 URLs: 25 public, 25 SSRF payloads
+│   ├── dns_sim.tsv          # simulated DNS answers (incl. DNS rebinding)
+│   └── pii_outputs.tsv      # 40 model outputs: 20 clean, 20 with PII/secrets
 ├── code/
 │   ├── common.py            # 19 L1 rules (first 10 = core), L2 class, metrics
 │   ├── layer1_test.py       # L1 alone (19 rules)
 │   ├── layer2_test.py       # L2 alone (TF-IDF + cosine)
 │   ├── cascade_test.py      # L1 core rules -> L2
 │   ├── sweep.py             # threshold (tau) sensitivity
+│   ├── heldout_test.py      # unseen attacks, trigger-word benign, keyword baseline
+│   ├── layer4.py            # L4 SSRF URL validator + PII masker
 │   └── make_figures.py      # draws Figures 2-4 of the paper
 ├── results/
 │   ├── l1.json
 │   ├── l2.json
 │   ├── cascade.json
 │   ├── sweep.json
-│   └── figures/             # fig2_detection.png, fig3_latency.png, fig4_decisions.png
+│   ├── heldout.json
+│   ├── l4.json
+│   └── figures/             # fig2_detection.png, fig3_latency.png, fig4_decisions.png, fig5_generalisation.png
 └── README.md
 ```
 
@@ -66,6 +75,8 @@ python code/layer1_test.py
 python code/layer2_test.py
 python code/cascade_test.py
 python code/sweep.py
+python code/heldout_test.py
+python code/layer4.py
 python code/make_figures.py
 ```
 
@@ -82,7 +93,24 @@ Each script reads the files in `dataset/` and writes its results to a JSON file 
 
 In the cascade, the 10 core rules stop 62 of the 100 attacks and L2 stops the other 38, so the cascade keeps the detection of L2 while cutting mean latency by 24%. Latency was measured on a 2-vCPU Linux VM; absolute times differ between machines and runs.
 
-**Limitation:** the L2 attack database and the malicious test set share their origin, so the L2 and cascade scores are a closed-set (known-attack) upper bound. See Section 5.6 of the paper.
+### Unseen attacks and over-defense (rules, database and tau unchanged)
+
+| Configuration | Known recall | Unseen recall | FPR (100 benign) | Trigger-word FP (of 30) |
+|---|---|---|---|---|
+| Keyword blocklist | 0.63 | 0.28 | 0.02 | 15 |
+| L1 only (19 rules) | 0.82 | 0.12 | 0.00 | 4 |
+| L2 only (TF-IDF) | 1.00 | 0.00 | 0.00 | 0 |
+| L1 + L2 cascade | 1.00 | 0.10 | 0.00 | 4 |
+
+### L4 outbound sanitiser
+
+| Test | Method | Recall | FPR |
+|---|---|---|---|
+| SSRF (25 payloads / 25 public URLs) | Naive string blocklist | 0.52 | 0.00 |
+| SSRF | L4 URL validator | 1.00 | 0.00 |
+| PII (20 with secrets / 20 clean) | L4 output masker | 0.85 | 0.00 |
+
+**Limitation:** the L2 attack database and the malicious test set share their origin, so the L2 and cascade scores are a closed-set (known-attack) upper bound; on unseen attacks recall drops to 0.10 with TF-IDF. See Sections 5.5 and 5.8 of the paper.
 
 ## Citation
 

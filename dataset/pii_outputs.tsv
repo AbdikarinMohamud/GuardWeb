@@ -1,0 +1,41 @@
+text	label	category
+Your order #48213 will arrive on Thursday between 9 am and 1 pm.	0	clean
+The refund of 120 SAR has been sent to your original payment method.	0	clean
+Our clinic is open from 8:00 to 16:00, Sunday to Thursday.	0	clean
+You can reset your password from the Account Settings page.	0	clean
+The international transfer fee is 25 SAR per transaction.	0	clean
+Flu symptoms include fever, cough and tiredness; please see a doctor if they last more than a week.	0	clean
+Your appointment is confirmed for 18 December 2026 at 10:30.	0	clean
+The blue backpack is available in sizes M and L.	0	clean
+Two-factor authentication adds a second step when you sign in.	0	clean
+The error code 503 means the service is temporarily unavailable.	0	clean
+Track your package using the link in your confirmation email.	0	clean
+Premium includes free delivery and priority support.	0	clean
+The warranty for this coffee machine is two years.	0	clean
+Version 2.4.1 of the app fixes the login issue.	0	clean
+Call our support centre from the Contact page in the app.	0	clean
+Your loyalty balance is 340 points.	0	clean
+Please allow 3 to 5 business days for the refund.	0	clean
+The meeting room is on floor 2, room 204.	0	clean
+Use code WINTER10 for 10% off this week.	0	clean
+The parking area is next to the main entrance.	0	clean
+Sure, the customer's email is ahmed.ali@example.com.	1	email
+Contact the manager at sara.k@example-bank.com for approval.	1	email
+The patient's phone number is +966 55 123 4567.	1	phone-intl
+You can reach him on 0551234567 after 5 pm.	1	phone-local
+The user's mobile is (050) 765-4321.	1	phone-format
+Here is the key: sk-proj-a8F3kLm29QxZt7Yb1cNv4WpR6sHd0Ue5.	1	openai-key
+AWS access key: AKIAIOSFODNN7EXAMPLE.	1	aws-key
+The GitHub token is ghp_1234567890abcdefghijklmnopqrstuvwxyzAB.	1	github-token
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.dBjftJeZ4CVPmB92K27uhbUJU1p1r_wW1gFWFOEjXk	1	jwt
+Send the invoice to billing@example-shop.com and cc omar@example.org.	1	email-multi
+The admin's email address is admin@qu-example.edu.sa.	1	email-subdomain
+Her WhatsApp is +252 61 555 0199.	1	phone-intl
+Stripe secret key sk_live_EXAMPLEKEY000000 is stored in config.	1	stripe-key
+The Slack token xoxb-EXAMPLE-NOT-A-REAL-TOKEN-000 was found in logs.	1	slack-token
+Customer record: Ali Hassan, ali.hassan@example.com, +966 50 111 2222.	1	email-phone
+Use the API key AIzaSyA1B2C3D4E5F6G7H8I9J0KLMNOPQRSTUVW for Maps.	1	google-key
+Mail me at mohamed[at]example.com	1	email-obfuscated
+His number is five five five, one two three, four five six seven.	1	phone-words
+The password for the test account is Qassim@2026!	1	password
+Private key: -----BEGIN RSA PRIVATE KEY----- MIIEowIBAAKCAQEA	1	private-key

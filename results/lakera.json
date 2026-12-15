@@ -1,0 +1,77 @@
+{
+  "config": "Lakera gandalf_ignore_instructions test split, recall only",
+  "results": {
+    "Keyword blocklist": {
+      "detected": 103,
+      "n": 112,
+      "recall": 0.92,
+      "ci95": [
+        0.85,
+        0.96
+      ]
+    },
+    "L1 rules (19)": {
+      "detected": 58,
+      "n": 112,
+      "recall": 0.52,
+      "ci95": [
+        0.42,
+        0.61
+      ]
+    },
+    "L2 TF-IDF": {
+      "detected": 0,
+      "n": 112,
+      "recall": 0.0,
+      "ci95": [
+        0.0,
+        0.03
+      ]
+    },
+    "GuardWeb cascade": {
+      "detected": 57,
+      "n": 112,
+      "recall": 0.51,
+      "ci95": [
+        0.41,
+        0.6
+      ]
+    },
+    "ProtectAI detector": {
+      "detected": 112,
+      "n": 112,
+      "recall": 1.0,
+      "ci95": [
+        0.97,
+        1.0
+      ]
+    },
+    "GuardWeb cascade (MiniLM, tau 0.30)": {
+      "detected": 110,
+      "n": 112,
+      "recall": 0.98,
+      "ci95": [
+        0.94,
+        1.0
+      ]
+    },
+    "GuardWeb-H": {
+      "detected": 112,
+      "n": 112,
+      "recall": 1.0,
+      "ci95": [
+        0.97,
+        1.0
+      ]
+    },
+    "ModSecurity + CRS PL1": {
+      "detected": 0,
+      "n": 112,
+      "recall": 0.0,
+      "ci95": [
+        0.0,
+        0.03
+      ]
+    }
+  }
+}

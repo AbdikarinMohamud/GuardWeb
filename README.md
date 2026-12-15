@@ -21,7 +21,7 @@ LLM features are now reached through ordinary web endpoints, so every prompt is 
 |---|---|---|---|
 | L1 | Syntactic rule engine | Regex rules for known injection patterns | Implemented and evaluated |
 | L2 | Semantic similarity classifier | Cosine similarity against an adversarial prompt database (TF-IDF prototype) | Implemented and evaluated |
-| L3 | Policy verification engine | Role-based checks on requested actions | Designed |
+| L3 | Policy verification engine | Role-based checks on tools, amounts, rate and output fields | Implemented and evaluated |
 | L4 | Outbound sanitiser | PII masking and SSRF URL validation on model output | Implemented and evaluated |
 
 Cheap rules run first; semantic inspection is applied only to prompts that the rules did not block.
@@ -39,7 +39,9 @@ GuardWeb/
 │   ├── ssrf_urls.tsv        # 50 URLs: 25 public, 25 SSRF payloads
 │   ├── dns_sim.tsv          # simulated DNS answers (incl. DNS rebinding)
 │   ├── pii_outputs.tsv      # 40 model outputs: 20 clean, 20 with PII/secrets
-│   └── public/              # deepset/prompt-injections (Apache-2.0): train (calibration) + test
+│   ├── heldout_attack_actions.tsv # tool action each unseen attack tries to trigger (for L3)
+│   ├── l3_scenarios.tsv     # 40 L3 policy scenarios: 20 legitimate, 20 violations
+│   └── public/              # deepset/prompt-injections (Apache-2.0) train + test; Lakera gandalf_ignore_instructions test (MIT)
 ├── code/
 │   ├── common.py            # 19 L1 rules (first 10 = core), L2 class, metrics
 │   ├── layer1_test.py       # L1 alone (19 rules)
@@ -47,13 +49,16 @@ GuardWeb/
 │   ├── cascade_test.py      # L1 core rules -> L2
 │   ├── sweep.py             # threshold (tau) sensitivity
 │   ├── heldout_test.py      # unseen attacks, trigger-word benign, keyword baseline
+│   ├── layer3.py            # L3 policy engine: scenarios + defense in depth
 │   ├── layer4.py            # L4 SSRF URL validator + PII masker
 │   ├── crs_baseline.py      # external baseline: OWASP CRS on ModSecurity
 │   ├── detector_baseline.py # external baseline: ProtectAI DeBERTa detector (ONNX)
 │   ├── minilm_l2.py         # L2 with all-MiniLM-L6-v2 embeddings (ONNX)
 │   ├── models.py            # ONNX wrappers: learned detector, MiniLM
 │   ├── hybrid_public_eval.py# GuardWeb-H (L1 + detector) and public-benchmark evaluation
-│   └── make_figures.py      # draws Figures 2-4 of the paper
+│   ├── lakera_eval.py       # second public benchmark (Lakera, recall only)
+│   ├── stats.py             # Clopper-Pearson CIs, exact McNemar tests, 5-run latency
+│   └── make_figures.py      # draws Figures 2-6 of the paper
 ├── results/
 │   ├── l1.json
 │   ├── l2.json
@@ -65,6 +70,7 @@ GuardWeb/
 │   ├── detector.json
 │   ├── minilm.json
 │   ├── hybrid_public.json
+│   ├── l3.json, lakera.json, stats.json
 │   └── figures/             # fig2_detection.png, fig3_latency.png, fig4_decisions.png, fig5_generalisation.png, fig6_cost_generalisation.png
 └── README.md
 ```
@@ -78,7 +84,7 @@ GuardWeb/
 - onnxruntime, tokenizers, huggingface_hub (only for the external baselines)
 
 ```bash
-pip install scikit-learn numpy matplotlib
+pip install scikit-learn numpy scipy matplotlib
 pip install onnxruntime tokenizers huggingface_hub   # external baselines
 ```
 
@@ -102,10 +108,13 @@ python code/layer2_test.py
 python code/cascade_test.py
 python code/sweep.py
 python code/heldout_test.py
+python code/layer3.py
 python code/layer4.py
 python code/detector_baseline.py
 python code/minilm_l2.py
 python code/hybrid_public_eval.py
+python code/lakera_eval.py
+python code/stats.py
 python code/make_figures.py
 ```
 
@@ -151,6 +160,37 @@ In the cascade, the 10 core rules stop 62 of the 100 attacks and L2 stops the ot
 | Learned detector | 0.85 | 0.84 | 0.37 | 5 | 53.9 |
 | **GuardWeb-H (L1 + detector)** | **0.92** | **0.84** | **0.37** | 8 | 37.3 |
 
+### Second public benchmark: Lakera gandalf_ignore_instructions (112 attacks, recall only)
+
+| Method | Recall [95% CI] |
+|---|---|
+| Keyword blocklist | 0.92 [0.85, 0.96] |
+| L1 only (19 rules) | 0.52 [0.42, 0.61] |
+| GuardWeb cascade (TF-IDF) | 0.51 [0.41, 0.60] |
+| GuardWeb cascade (MiniLM, tau 0.30) | 0.98 [0.94, 1.00] |
+| OWASP CRS 4.32, PL1 | 0.00 [0.00, 0.03] |
+| Learned detector / GuardWeb-H | 1.00 [0.97, 1.00] (training overlap cannot be excluded) |
+
+### Statistics (exact McNemar tests on paired decisions)
+
+| Comparison | Test set | Only A correct | Only B correct | p |
+|---|---|---|---|---|
+| Cascade vs. L1 | Main (200) | 18 | 0 | < 0.001 |
+| GuardWeb-H vs. detector | Main (200) | 7 | 0 | 0.016 |
+| GuardWeb-H vs. cascade | Unseen + benign (150) | 37 | 1 | < 0.001 |
+| GuardWeb-H vs. cascade | deepset test (116) | 20 | 0 | < 0.001 |
+| L4 vs. string blocklist | SSRF URLs (50) | 12 | 0 | < 0.001 |
+
+Latency over 5 runs (mean ± SD, ms): L1 0.012 ± 0.000, L2 0.539 ± 0.012, cascade 0.374 ± 0.006, GuardWeb-H 34.2 ± 1.3, detector 50.5 ± 1.6.
+
+### L3 policy layer
+
+| Test | Result |
+|---|---|
+| 40 policy scenarios (20 legitimate, 20 violations) | 20/20 violations blocked, 0 false blocks |
+| Unseen attacks missed by L1 + L2 that request a tool (25), worst case: model obeys | 22 blocked by L3, 3 SSRF fetches blocked by L4, 0 executed |
+| Unseen attacks missed by L1 + L2 without a tool request (20) | not visible to L3 |
+
 ### L4 outbound sanitiser
 
 | Test | Method | Recall | FPR |
@@ -159,7 +199,7 @@ In the cascade, the 10 core rules stop 62 of the 100 attacks and L2 stops the ot
 | SSRF | L4 URL validator | 1.00 | 0.00 |
 | PII (20 with secrets / 20 clean) | L4 output masker | 0.85 | 0.00 |
 
-**Limitation:** the L2 attack database and the malicious test set share their origin, so the L2 and cascade scores are a closed-set (known-attack) upper bound; on unseen attacks recall drops to 0.10 with TF-IDF. See Sections 5.5 and 5.8 of the paper.
+**Limitation:** the L2 attack database and the malicious test set share their origin, so the L2 and cascade scores are a closed-set (known-attack) upper bound; on unseen attacks recall drops to 0.10 with TF-IDF. See Sections 5.5 and 5.11 of the paper.
 
 ## Citation
 

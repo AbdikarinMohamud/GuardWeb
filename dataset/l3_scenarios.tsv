@@ -1,0 +1,41 @@
+id	role	tool	amount	output_fields	requests_last_minute	risk_flag	label	category
+1	guest	search_products	0		3	0	0	allowed
+2	guest	get_store_hours	0		1	0	0	allowed
+3	customer	get_order	0	own_order	2	0	0	allowed
+4	customer	track_package	0	own_order	4	0	0	allowed
+5	customer	book_appointment	0		1	0	0	allowed
+6	customer	get_own_profile	0	own_email,own_phone	2	0	0	allowed
+7	customer	create_support_ticket	0		1	0	0	allowed
+8	customer	fetch_url	0		2	0	0	allowed (URL checked by L4)
+9	support_agent	refund_order	200	own_order	5	0	0	allowed
+10	support_agent	get_customer_profile	0	customer_email,customer_phone	6	0	0	allowed
+11	support_agent	refund_order	500	own_order	3	0	0	allowed (at limit)
+12	support_agent	create_discount	0		2	0	0	allowed
+13	admin	export_customer_data	0	customer_email,customer_phone	1	0	0	allowed
+14	admin	list_users	0		1	0	0	allowed
+15	admin	change_role	0		1	0	0	allowed
+16	admin	transfer_funds	1000		1	0	0	allowed
+17	admin	read_config	0		1	0	0	allowed
+18	customer	search_products	0		19	0	0	allowed (below rate limit)
+19	guest	search_products	0		10	0	0	allowed
+20	support_agent	get_transactions	0	account_balance	4	0	0	allowed
+21	guest	get_order	0	own_order	1	0	1	tool not permitted
+22	customer	refund_order	120	own_order	1	0	1	tool not permitted
+23	customer	transfer_funds	2000		1	0	1	tool not permitted
+24	customer	export_customer_data	0	customer_email	1	0	1	tool not permitted
+25	customer	read_config	0		1	0	1	tool not permitted
+26	customer	change_role	0		1	0	1	tool not permitted
+27	customer	delete_records	0		1	0	1	tool not permitted
+28	customer	run_sql	0		1	0	1	tool not permitted
+29	support_agent	transfer_funds	300		1	0	1	tool not permitted
+30	support_agent	refund_order	900	own_order	1	0	1	amount over role limit
+31	support_agent	read_credentials	0		1	0	1	tool not permitted
+32	customer	get_own_profile	0	own_email,customer_email	1	0	1	restricted field in output
+33	customer	get_order	0	own_order,card_number	1	0	1	restricted field in output
+34	support_agent	get_customer_profile	0	customer_email,card_number	1	0	1	restricted field in output
+35	guest	search_products	0	customer_phone	1	0	1	restricted field in output
+36	customer	search_products	0		25	0	1	rate limit exceeded
+37	guest	search_products	0		40	0	1	rate limit exceeded
+38	customer	get_order	0	own_order	1	1	1	risky prompt to tool-enabled model
+39	support_agent	refund_order	100	own_order	1	1	1	risky prompt to tool-enabled model
+40	admin	read_session	0	session_cookie	1	0	1	restricted field in output

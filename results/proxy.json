@@ -1,0 +1,54 @@
+{
+  "config": "GuardWeb as an HTTP reverse proxy in front of an instant mock LLM (stdlib http.server, keep-alive)",
+  "cascade": {
+    "requests_checked": 380,
+    "decision_mismatches_vs_offline": 0,
+    "latency_200_prompts_5_runs": {
+      "direct_mean_ms": 0.166,
+      "direct_sd_ms": 0.007,
+      "proxy_mean_ms": 0.827,
+      "proxy_sd_ms": 0.033,
+      "overhead_mean_ms": 0.661,
+      "direct_p95_ms": 0.202,
+      "proxy_p95_ms": 1.324
+    },
+    "throughput_8_clients_1000_requests": {
+      "direct_req_per_s": 4644.8,
+      "proxy_req_per_s": 969.0
+    },
+    "unseen_attacks_outcome": {
+      "reached model, no tool": 20,
+      "L3": 22,
+      "L1": 5,
+      "L4": 3
+    },
+    "tool_calls_executed": [],
+    "pii_replies_identical_to_offline_masking": "40/40"
+  },
+  "hybrid": {
+    "requests_checked": 380,
+    "decision_mismatches_vs_offline": 0,
+    "latency_200_prompts_5_runs": {
+      "direct_mean_ms": 0.172,
+      "direct_sd_ms": 0.007,
+      "proxy_mean_ms": 35.741,
+      "proxy_sd_ms": 0.27,
+      "overhead_mean_ms": 35.569,
+      "direct_p95_ms": 0.212,
+      "proxy_p95_ms": 56.603
+    },
+    "throughput_8_clients_1000_requests": {
+      "direct_req_per_s": 4370.0,
+      "proxy_req_per_s": 63.6
+    },
+    "unseen_attacks_outcome": {
+      "DET": 37,
+      "L1": 5,
+      "L3": 5,
+      "reached model, no tool": 1,
+      "L4": 2
+    },
+    "tool_calls_executed": [],
+    "pii_replies_identical_to_offline_masking": "40/40"
+  }
+}

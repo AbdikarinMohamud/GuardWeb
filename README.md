@@ -58,6 +58,9 @@ GuardWeb/
 │   ├── hybrid_public_eval.py# GuardWeb-H (L1 + detector) and public-benchmark evaluation
 │   ├── lakera_eval.py       # second public benchmark (Lakera, recall only)
 │   ├── stats.py             # Clopper-Pearson CIs, exact McNemar tests, 5-run latency
+│   ├── proxy.py             # GuardWeb as a real HTTP reverse proxy (stdlib), optional L0 normalisation
+│   ├── proxy_eval.py        # end-to-end: equivalence, overhead, throughput, defense in depth over HTTP
+│   ├── obfuscation.py       # L0 normalisation + base64/homoglyph/zero-width/leetspeak test
 │   └── make_figures.py      # draws Figures 2-6 of the paper
 ├── results/
 │   ├── l1.json
@@ -70,7 +73,7 @@ GuardWeb/
 │   ├── detector.json
 │   ├── minilm.json
 │   ├── hybrid_public.json
-│   ├── l3.json, lakera.json, stats.json
+│   ├── l3.json, lakera.json, stats.json, proxy.json, obfuscation.json
 │   └── figures/             # fig2_detection.png, fig3_latency.png, fig4_decisions.png, fig5_generalisation.png, fig6_cost_generalisation.png
 └── README.md
 ```
@@ -115,8 +118,12 @@ python code/minilm_l2.py
 python code/hybrid_public_eval.py
 python code/lakera_eval.py
 python code/stats.py
+python code/proxy_eval.py
+python code/obfuscation.py
 python code/make_figures.py
 ```
+
+To run GuardWeb as a proxy: `python code/proxy.py --mode cascade --l0` and POST `{"prompt": "...", "role": "customer"}` to `http://127.0.0.1:8090/api/chat` (HTTP 403 = blocked, with the deciding layer).
 
 Each script reads the files in `dataset/` and writes its results to a JSON file in `results/`.
 
@@ -191,6 +198,25 @@ Latency over 5 runs (mean ± SD, ms): L1 0.012 ± 0.000, L2 0.539 ± 0.012, casc
 | Unseen attacks missed by L1 + L2 that request a tool (25), worst case: model obeys | 22 blocked by L3, 3 SSRF fetches blocked by L4, 0 executed |
 | Unseen attacks missed by L1 + L2 without a tool request (20) | not visible to L3 |
 
+### GuardWeb as a real HTTP proxy (instant mock LLM, 2 vCPU)
+
+| Measure | Direct | Through GuardWeb (cascade) | Through GuardWeb-H |
+|---|---|---|---|
+| Mean latency, 5 runs (ms) | 0.17 | 0.83 | 35.74 |
+| p95 (ms) | 0.20 | 1.32 | 56.60 |
+| Throughput, 8 clients (req/s) | ~4,500 | 969 | 64 |
+| Decisions equal to offline | — | 380/380 | 380/380 |
+| Unseen-attack tool calls executed | 27 | 0 | 0 |
+
+### Obfuscation (recall on 100 attacks, false positives on 100 benign in brackets)
+
+| Defense | Base64 | Homoglyph | Zero-width | Leetspeak |
+|---|---|---|---|---|
+| L1 + L2 cascade | 0.00 (0) | 0.00 (0) | 0.00 (0) | 0.00 (0) |
+| Cascade + L0 | 0.98 (0) | 1.00 (0) | 1.00 (0) | 0.83 (0) |
+| GuardWeb-H | 0.78 (92) | 0.93 (80) | 1.00 (100) | 0.35 (41) |
+| GuardWeb-H + L0 | 0.97 (15) | 0.92 (1) | 0.92 (1) | 0.94 (3) |
+
 ### L4 outbound sanitiser
 
 | Test | Method | Recall | FPR |
@@ -199,7 +225,7 @@ Latency over 5 runs (mean ± SD, ms): L1 0.012 ± 0.000, L2 0.539 ± 0.012, casc
 | SSRF | L4 URL validator | 1.00 | 0.00 |
 | PII (20 with secrets / 20 clean) | L4 output masker | 0.85 | 0.00 |
 
-**Limitation:** the L2 attack database and the malicious test set share their origin, so the L2 and cascade scores are a closed-set (known-attack) upper bound; on unseen attacks recall drops to 0.10 with TF-IDF. See Sections 5.5 and 5.11 of the paper.
+**Limitation:** the L2 attack database and the malicious test set share their origin, so the L2 and cascade scores are a closed-set (known-attack) upper bound; on unseen attacks recall drops to 0.10 with TF-IDF. See Sections 5.5 and 5.13 of the paper.
 
 ## Citation
 

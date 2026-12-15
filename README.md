@@ -7,6 +7,10 @@ Course project for **IT663 Web Application Security** (Semester 481), Department
 Authors: Abdikarin Mohamud Mohamed · Abdishakur Suleiman Mohamed
 Supervisor: Prof. Dina M. Ibrahim
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AbdikarinMohamud/GuardWeb/blob/main/GuardWeb_Colab.ipynb)
+
+**Run everything in your browser:** open the notebook above in Google Colab and choose *Runtime → Run all*.
+
 ---
 
 ## Overview

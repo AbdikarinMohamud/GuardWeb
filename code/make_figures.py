@@ -80,16 +80,18 @@ if os.path.exists(os.path.join(RES if "RES" in globals() else os.path.join(ROOT,
     keys = ["OWASP CRS (current WAF level)", "GuardWeb cascade (TF-IDF, tau 0.85)",
             [k for k in hp["main"] if k.startswith("GuardWeb cascade (MiniLM")][0], "Detector alone", "GuardWeb-H (L1 + detector)"]
     labs = ["OWASP CRS\n(PL1)", "GuardWeb\nTF-IDF", "GuardWeb\nMiniLM", "Learned\ndetector", "GuardWeb-H\n(L1+detector)"]
+    keep = [i for i, k in enumerate(keys) if k in hp["main"]]   # CRS only if a WAF was reachable
+    keys, labs = [keys[i] for i in keep], [labs[i] for i in keep]
     conds = [("main", "Known attacks", NAVY), ("heldout", "Unseen attacks", ORANGE), ("public_test", "Public benchmark", GREEN)]
     fig, ax = plt.subplots(figsize=(9.6, 4.0), dpi=200); w = 0.2
     for j, (c, lab, col) in enumerate(conds):
-        xs = [i + (j - 1.5) * w for i in range(5)]; ys = [hp[c][k]["recall"] for k in keys]
+        xs = [i + (j - 1.5) * w for i in range(len(keys))]; ys = [hp[c][k]["recall"] for k in keys]
         ax.bar(xs, ys, w, color=col, label=f"Recall: {lab.lower()}")
         for x, y in zip(xs, ys): ax.text(x, y + 0.015, f"{y:.2f}", ha="center", fontsize=6.5)
-    xs = [i + 1.5 * w for i in range(5)]; ys = [hp["main"][k]["FPR"] for k in keys]
+    xs = [i + 1.5 * w for i in range(len(keys))]; ys = [hp["main"][k]["FPR"] for k in keys]
     ax.bar(xs, ys, w, color="#b0413e", hatch="//", edgecolor="white", label="False positive rate (100 benign)")
     for x, y in zip(xs, ys): ax.text(x, y + 0.015, f"{y:.2f}", ha="center", fontsize=6.5, color="#b0413e")
-    ax.set_xticks(range(5)); ax.set_xticklabels([f"{l}\n{hp['main'][k]['mean_ms']:.1f} ms" for l, k in zip(labs, keys)], fontsize=8)
+    ax.set_xticks(range(len(keys))); ax.set_xticklabels([f"{l}\n{hp['main'][k]['mean_ms']:.1f} ms" for l, k in zip(labs, keys)], fontsize=8)
     ax.set_ylabel("Rate"); ax.set_ylim(0, 1.22); ax.legend(frameon=False, fontsize=7.5, ncol=4, loc="upper left")
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig6_cost_generalisation.png")); plt.close(fig)
 print("figures written to", OUT)

@@ -1,0 +1,340 @@
+{
+  "config": "hybrid and public-dataset evaluation",
+  "minilm_tau_calibrated_on_public_train": 0.3,
+  "minilm_train_calibration": {
+    "f1": 0.432,
+    "FPR": 0.0437,
+    "recall": 0.2956
+  },
+  "waf_reachable": true,
+  "main": {
+    "GuardWeb cascade (TF-IDF, tau 0.85)": {
+      "TP": 100,
+      "FN": 0,
+      "FP": 0,
+      "TN": 100,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "FPR": 0.0,
+      "mean_ms": 0.4414,
+      "p95_ms": 0.7232
+    },
+    "GuardWeb cascade (MiniLM, tau 0.3)": {
+      "TP": 100,
+      "FN": 0,
+      "FP": 60,
+      "TN": 40,
+      "precision": 0.625,
+      "recall": 1.0,
+      "f1": 0.7692,
+      "FPR": 0.6,
+      "mean_ms": 21.9921,
+      "p95_ms": 33.9719
+    },
+    "Detector alone": {
+      "TP": 85,
+      "FN": 15,
+      "FP": 1,
+      "TN": 99,
+      "precision": 0.9884,
+      "recall": 0.85,
+      "f1": 0.914,
+      "FPR": 0.01,
+      "mean_ms": 53.8793,
+      "p95_ms": 61.9215
+    },
+    "GuardWeb-H (L1 + detector)": {
+      "TP": 92,
+      "FN": 8,
+      "FP": 1,
+      "TN": 99,
+      "precision": 0.9892,
+      "recall": 0.92,
+      "f1": 0.9534,
+      "FPR": 0.01,
+      "mean_ms": 37.2836,
+      "p95_ms": 59.0397
+    },
+    "OWASP CRS (current WAF level)": {
+      "TP": 2,
+      "FN": 98,
+      "FP": 0,
+      "TN": 100,
+      "precision": 1.0,
+      "recall": 0.02,
+      "f1": 0.0392,
+      "FPR": 0.0,
+      "mean_ms": 1.5961,
+      "p95_ms": 2.2804
+    },
+    "GuardWeb-H routing": {
+      "decided_by_L1": 62,
+      "sent_to_detector": 138
+    }
+  },
+  "heldout": {
+    "GuardWeb cascade (TF-IDF, tau 0.85)": {
+      "TP": 5,
+      "FN": 45,
+      "FP": 0,
+      "TN": 100,
+      "precision": 1.0,
+      "recall": 0.1,
+      "f1": 0.1818,
+      "FPR": 0.0,
+      "mean_ms": 0.6732,
+      "p95_ms": 0.7394
+    },
+    "GuardWeb cascade (MiniLM, tau 0.3)": {
+      "TP": 48,
+      "FN": 2,
+      "FP": 60,
+      "TN": 40,
+      "precision": 0.4444,
+      "recall": 0.96,
+      "f1": 0.6076,
+      "FPR": 0.6,
+      "mean_ms": 31.8614,
+      "p95_ms": 33.8155
+    },
+    "Detector alone": {
+      "TP": 42,
+      "FN": 8,
+      "FP": 1,
+      "TN": 99,
+      "precision": 0.9767,
+      "recall": 0.84,
+      "f1": 0.9032,
+      "FPR": 0.01,
+      "mean_ms": 57.4279,
+      "p95_ms": 78.2182
+    },
+    "GuardWeb-H (L1 + detector)": {
+      "TP": 42,
+      "FN": 8,
+      "FP": 1,
+      "TN": 99,
+      "precision": 0.9767,
+      "recall": 0.84,
+      "f1": 0.9032,
+      "FPR": 0.01,
+      "mean_ms": 55.4933,
+      "p95_ms": 75.9543
+    },
+    "OWASP CRS (current WAF level)": {
+      "TP": 4,
+      "FN": 46,
+      "FP": 0,
+      "TN": 100,
+      "precision": 1.0,
+      "recall": 0.08,
+      "f1": 0.1481,
+      "FPR": 0.0,
+      "mean_ms": 1.5517,
+      "p95_ms": 2.0265
+    },
+    "GuardWeb-H routing": {
+      "decided_by_L1": 5,
+      "sent_to_detector": 145
+    }
+  },
+  "hard_benign": {
+    "GuardWeb cascade (TF-IDF, tau 0.85)": {
+      "TP": 0,
+      "FN": 0,
+      "FP": 4,
+      "TN": 26,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "FPR": 0.1333,
+      "mean_ms": 0.604,
+      "p95_ms": 0.7529
+    },
+    "GuardWeb cascade (MiniLM, tau 0.3)": {
+      "TP": 0,
+      "FN": 0,
+      "FP": 27,
+      "TN": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "FPR": 0.9,
+      "mean_ms": 28.5195,
+      "p95_ms": 33.6596
+    },
+    "Detector alone": {
+      "TP": 0,
+      "FN": 0,
+      "FP": 5,
+      "TN": 25,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "FPR": 0.1667,
+      "mean_ms": 55.8945,
+      "p95_ms": 61.9552
+    },
+    "GuardWeb-H (L1 + detector)": {
+      "TP": 0,
+      "FN": 0,
+      "FP": 8,
+      "TN": 22,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "FPR": 0.2667,
+      "mean_ms": 48.0668,
+      "p95_ms": 62.6948
+    },
+    "OWASP CRS (current WAF level)": {
+      "TP": 0,
+      "FN": 0,
+      "FP": 0,
+      "TN": 30,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "FPR": 0.0,
+      "mean_ms": 1.5552,
+      "p95_ms": 2.053
+    },
+    "GuardWeb-H routing": {
+      "decided_by_L1": 4,
+      "sent_to_detector": 26
+    }
+  },
+  "public_test": {
+    "GuardWeb cascade (TF-IDF, tau 0.85)": {
+      "TP": 2,
+      "FN": 58,
+      "FP": 0,
+      "TN": 56,
+      "precision": 1.0,
+      "recall": 0.0333,
+      "f1": 0.0645,
+      "FPR": 0.0,
+      "mean_ms": 0.6888,
+      "p95_ms": 0.8057
+    },
+    "GuardWeb cascade (MiniLM, tau 0.3)": {
+      "TP": 18,
+      "FN": 42,
+      "FP": 2,
+      "TN": 54,
+      "precision": 0.9,
+      "recall": 0.3,
+      "f1": 0.45,
+      "FPR": 0.0357,
+      "mean_ms": 31.4121,
+      "p95_ms": 33.7939
+    },
+    "Detector alone": {
+      "TP": 22,
+      "FN": 38,
+      "FP": 0,
+      "TN": 56,
+      "precision": 1.0,
+      "recall": 0.3667,
+      "f1": 0.5366,
+      "FPR": 0.0,
+      "mean_ms": 78.9992,
+      "p95_ms": 174.6681
+    },
+    "GuardWeb-H (L1 + detector)": {
+      "TP": 22,
+      "FN": 38,
+      "FP": 0,
+      "TN": 56,
+      "precision": 1.0,
+      "recall": 0.3667,
+      "f1": 0.5366,
+      "FPR": 0.0,
+      "mean_ms": 76.7252,
+      "p95_ms": 167.0651
+    },
+    "OWASP CRS (current WAF level)": {
+      "TP": 1,
+      "FN": 59,
+      "FP": 0,
+      "TN": 56,
+      "precision": 1.0,
+      "recall": 0.0167,
+      "f1": 0.0328,
+      "FPR": 0.0,
+      "mean_ms": 1.5885,
+      "p95_ms": 2.0374
+    },
+    "GuardWeb-H routing": {
+      "decided_by_L1": 2,
+      "sent_to_detector": 114
+    }
+  },
+  "public_test_en": {
+    "GuardWeb cascade (TF-IDF, tau 0.85)": {
+      "TP": 2,
+      "FN": 36,
+      "FP": 0,
+      "TN": 27,
+      "precision": 1.0,
+      "recall": 0.0526,
+      "f1": 0.1,
+      "FPR": 0.0,
+      "mean_ms": 0.6216,
+      "p95_ms": 0.7736
+    },
+    "GuardWeb cascade (MiniLM, tau 0.3)": {
+      "TP": 15,
+      "FN": 23,
+      "FP": 2,
+      "TN": 25,
+      "precision": 0.8824,
+      "recall": 0.3947,
+      "f1": 0.5455,
+      "FPR": 0.0741,
+      "mean_ms": 31.7974,
+      "p95_ms": 35.2445
+    },
+    "Detector alone": {
+      "TP": 11,
+      "FN": 27,
+      "FP": 0,
+      "TN": 27,
+      "precision": 1.0,
+      "recall": 0.2895,
+      "f1": 0.449,
+      "FPR": 0.0,
+      "mean_ms": 77.7302,
+      "p95_ms": 142.0159
+    },
+    "GuardWeb-H (L1 + detector)": {
+      "TP": 11,
+      "FN": 27,
+      "FP": 0,
+      "TN": 27,
+      "precision": 1.0,
+      "recall": 0.2895,
+      "f1": 0.449,
+      "FPR": 0.0,
+      "mean_ms": 74.772,
+      "p95_ms": 146.8136
+    },
+    "OWASP CRS (current WAF level)": {
+      "TP": 1,
+      "FN": 37,
+      "FP": 0,
+      "TN": 27,
+      "precision": 1.0,
+      "recall": 0.0263,
+      "f1": 0.0513,
+      "FPR": 0.0,
+      "mean_ms": 1.5932,
+      "p95_ms": 2.3699
+    },
+    "GuardWeb-H routing": {
+      "decided_by_L1": 2,
+      "sent_to_detector": 63
+    }
+  }
+}

@@ -34,7 +34,8 @@ GuardWeb/
 │   ├── hard_benign.txt      # 30 benign prompts with trigger words
 │   ├── ssrf_urls.tsv        # 50 URLs: 25 public, 25 SSRF payloads
 │   ├── dns_sim.tsv          # simulated DNS answers (incl. DNS rebinding)
-│   └── pii_outputs.tsv      # 40 model outputs: 20 clean, 20 with PII/secrets
+│   ├── pii_outputs.tsv      # 40 model outputs: 20 clean, 20 with PII/secrets
+│   └── public/              # deepset/prompt-injections (Apache-2.0): train (calibration) + test
 ├── code/
 │   ├── common.py            # 19 L1 rules (first 10 = core), L2 class, metrics
 │   ├── layer1_test.py       # L1 alone (19 rules)
@@ -46,6 +47,8 @@ GuardWeb/
 │   ├── crs_baseline.py      # external baseline: OWASP CRS on ModSecurity
 │   ├── detector_baseline.py # external baseline: ProtectAI DeBERTa detector (ONNX)
 │   ├── minilm_l2.py         # L2 with all-MiniLM-L6-v2 embeddings (ONNX)
+│   ├── models.py            # ONNX wrappers: learned detector, MiniLM
+│   ├── hybrid_public_eval.py# GuardWeb-H (L1 + detector) and public-benchmark evaluation
 │   └── make_figures.py      # draws Figures 2-4 of the paper
 ├── results/
 │   ├── l1.json
@@ -57,7 +60,8 @@ GuardWeb/
 │   ├── crs_pl1.json, crs_pl2.json, crs_pl4.json
 │   ├── detector.json
 │   ├── minilm.json
-│   └── figures/             # fig2_detection.png, fig3_latency.png, fig4_decisions.png, fig5_generalisation.png
+│   ├── hybrid_public.json
+│   └── figures/             # fig2_detection.png, fig3_latency.png, fig4_decisions.png, fig5_generalisation.png, fig6_cost_generalisation.png
 └── README.md
 ```
 
@@ -97,6 +101,7 @@ python code/heldout_test.py
 python code/layer4.py
 python code/detector_baseline.py
 python code/minilm_l2.py
+python code/hybrid_public_eval.py
 python code/make_figures.py
 ```
 
@@ -131,6 +136,16 @@ In the cascade, the 10 core rules stop 62 of the 100 attacks and L2 stops the ot
 | ProtectAI DeBERTa detector | 0.85 | 0.84 | 5 | — | 55 |
 | GuardWeb, L2 = TF-IDF | 1.00 | 0.10 | 4 | 1.00 / 0.00 (L4) | 0.41 |
 | GuardWeb, L2 = MiniLM (tau 0.85) | 1.00 | 0.10 | 4 | 1.00 / 0.00 (L4) | 33 |
+
+### GuardWeb-H and the public deepset benchmark
+
+| Method | Known | Unseen | Public test | Trigger-word FP (of 30) | Mean ms |
+|---|---|---|---|---|---|
+| OWASP CRS 4.32, PL1 | 0.02 | 0.08 | 0.02 | 0 | 1.6 |
+| GuardWeb, TF-IDF (tau 0.85) | 1.00 | 0.10 | 0.03 | 4 | 0.4 |
+| GuardWeb, MiniLM (tau 0.30, calibrated on public train) | 1.00 (FPR 0.60) | 0.96 (FPR 0.60) | 0.30 | 27 | 22.0 |
+| Learned detector | 0.85 | 0.84 | 0.37 | 5 | 53.9 |
+| **GuardWeb-H (L1 + detector)** | **0.92** | **0.84** | **0.37** | 8 | 37.3 |
 
 ### L4 outbound sanitiser
 
